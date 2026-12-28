@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UAS &amp; Portofolio Kalkulus — Simulasi Interaktif</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #059669;
+    --danger: #b91c1c;
+    --warning: #d97706;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--primary); color: #fff; font-weight: 700;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .topbar h1 { margin: 0; font-size: 1.02rem; }
+  .subtitle { margin: 0; font-size: 0.78rem; color: var(--muted); }
+
+  .nav-desktop { display: flex; flex-wrap: wrap; gap: 4px; }
+  .nav-btn {
+    border: 0; background: transparent; padding: 7px 11px; border-radius: 8px;
+    cursor: pointer; color: var(--muted); font-weight: 600; font-size: 0.84rem;
+  }
+  .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+  .nav-btn.active { background: #eff6ff; color: var(--primary); }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 22px 16px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff; padding: 26px; border-radius: var(--radius);
+    margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .pill { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.18); }
+  .hero h2 { margin: 10px 0 8px; font-size: 1.48rem; }
+  .hero p { margin: 0 0 16px; max-width: 760px; opacity: 0.95; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .card.clickable { cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+  .card.clickable:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .card h3 { margin: 0 0 8px; font-size: 1rem; }
+
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; background: #dbeafe; color: #1e40af; }
+  .tag.green { background: #d1fae5; color: #065f46; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+
+  .section-head { margin-bottom: 14px; }
+  .section-head h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .section-head p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+  .controls-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 14px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn {
+    border: 1px solid transparent; padding: 8px 13px; border-radius: 8px;
+    font-weight: 600; font-size: 0.84rem; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-dark); }
+  .btn.secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+  .btn.secondary:hover { background: #e2e8f0; }
+  .step-info { font-size: 0.86rem; font-weight: 700; color: var(--primary); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--surface-alt); font-weight: 700; }
+  tr.row-active td { background: #fef3c7; font-weight: 700; }
+
+  .callout {
+    margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+    background: #eff6ff; border-left: 4px solid var(--primary); font-size: 0.85rem;
+  }
+  .callout.good { background: #ecfdf5; border-left-color: var(--success); color: #064e3b; }
+  .callout.bad { background: #fef2f2; border-left-color: var(--danger); color: #7f1d1d; }
+
+  .viz-img {
+    width: 100%; max-height: 310px; object-fit: contain;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface-alt);
+  }
+  .small-muted { font-size: 0.8rem; color: var(--muted); }
+  .code-block { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: 0.8rem; margin: 0; }
+
+  /* Drag-and-drop gaya Matdis */
+  .ex-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .ex-tab-btn {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 10px;
+    padding: 8px 13px; font-weight: 700; font-size: 0.84rem; cursor: pointer; color: var(--muted);
+  }
+  .ex-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .ex-block { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .ex-block.active { display: block; }
+  .ex-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .ex-meta { display: flex; align-items: center; gap: 10px; }
+  .ex-progress { font-weight: 800; color: var(--primary); font-size: 0.85rem; }
+  .ex-reset { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 6px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+
+  .ex-stage { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; }
+  .ex-pool { border: 1.5px dashed #b6c4d8; border-radius: 14px; padding: 14px; background: #fbfdff; min-height: 130px; }
+  .ex-pool h4, .ex-side h4 { margin: 0 0 10px; font-size: 0.88rem; }
+  .ex-card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 9px; font-size: 0.85rem; cursor: grab; user-select: none;
+  }
+  .ex-card.selected { border-color: var(--warning); background: #fffbeb; }
+  .ex-card.ok { border-color: var(--success); background: #f0fdf4; cursor: default; }
+  .ex-card .fb { display: none; font-size: 0.78rem; color: #065f46; margin-top: 5px; font-weight: 600; }
+  .ex-card.ok .fb { display: block; }
+
+  .ex-bins { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ex-bins.tri { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ex-dropzone { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; min-height: 145px; background: var(--surface-alt); cursor: pointer; }
+  .ex-dropzone.over { outline: 2px dashed var(--primary); outline-offset: 2px; }
+  .ex-dropzone h4 { margin: 0 0 8px; font-size: 0.84rem; }
+
+  .ex-slot { min-height: 54px; border: 1.5px dashed #b6c4d8; border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; background: #fbfdff; cursor: pointer; }
+  .ex-slot .slot-head { font-size: 0.78rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+  .ex-slot.over { outline: 2px dashed var(--success); }
+  .ex-slot.ok { border-style: solid; border-color: var(--success); background: #f0fdf4; }
+  .ex-msg { font-size: 0.84rem; font-weight: 700; min-height: 20px; margin-top: 12px; }
+  .ex-msg.bad { color: var(--danger); }
+  .ex-msg.good { color: var(--success); }
+
+  /* Checklist */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 0.88rem; }
+  .progress-wrap { margin-top: 12px; display: flex; align-items: center; gap: 10px; font-size: 0.84rem; font-weight: 700; }
+  .progress-bar { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: var(--success); transition: width 0.25s ease; }
+
+  /* Modal */
+  .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal[hidden] { display: none; }
+  .modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); }
+  .modal-box { position: relative; background: #fff; border-radius: 14px; width: min(720px, 100%); max-height: 82vh; display: flex; flex-direction: column; overflow: hidden; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .modal-head h3 { margin: 0; font-size: 0.96rem; }
+  .modal-close { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px; width: 32px; height: 32px; cursor: pointer; }
+  .modal-body { margin: 14px 18px; padding: 14px; background: #0f172a; color: #e2e8f0; border-radius: 10px; overflow: auto; font-size: 0.8rem; white-space: pre; }
+  .modal-note { margin: 0 18px 16px; font-size: 0.8rem; color: var(--muted); }
+
+  .nav-mobile { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--border); padding: 6px 4px; justify-content: space-around; }
+  .mnav-btn { border: 0; background: transparent; font-size: 0.74rem; font-weight: 700; color: var(--muted); padding: 7px 6px; border-radius: 8px; cursor: pointer; }
+  .mnav-btn.active { color: var(--primary); background: #eff6ff; }
+
+  @media (max-width: 860px) {
+    .grid-2, .grid-3, .ex-stage, .ex-bins, .ex-bins.tri { grid-template-columns: 1fr; }
+    .nav-desktop { display: none; }
+    .nav-mobile { display: flex; }
+    .container { padding-bottom: 84px; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">K1</div>
+      <div>
+        <h1>UAS &amp; Portofolio Kalkulus</h1>
+        <p class="subtitle">TI0103 · STMIK Antar Bangsa · Skema A (Moda 1)</p>
+      </div>
+    </div>
+    <nav class="nav-desktop" aria-label="Navigasi utama">
+      <button class="nav-btn active" data-tab="beranda">Beranda</button>
+      <button class="nav-btn" data-tab="t1">T1 Utama + Trace</button>
+      <button class="nav-btn" data-tab="t2t4">Arsip T2-T4</button>
+      <button class="nav-btn" data-tab="p10p14">Portofolio P10-P14</button>
+      <button class="nav-btn" data-tab="latihan">Latihan Drag-Drop</button>
+      <button class="nav-btn" data-tab="panduan">Panduan</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 1. BERANDA -->
+    <section id="tab-beranda" class="tab-panel active">
+      <div class="hero">
+        <span class="pill">Kalkulus Semester 1 · Sub-CPMK 4.2</span>
+        <h2>Integrasi Numerik (T1) &amp; Portofolio Komputasi Kalkulus</h2>
+        <p>
+          <strong>Nama:</strong> [Nama Mahasiswa] · <strong>NIM:</strong> [NIM] · <strong>Kelas:</strong> [Kelas].
+          Proyek inti yang diajukan untuk penilaian UAS adalah <strong>T1 (Metode Trapesium &amp; Simpson 1/3, Moda 1)</strong>.
+          Topik T2 sampai T4, dokumen <em>trace</em> Moda 2, serta skrip Pertemuan 10 sampai 14 disertakan sebagai arsip pendukung.
+        </p>
+        <div class="btn-group">
+          <button class="btn primary" data-goto="t1">Mulai Simulasi T1</button>
+          <button class="btn secondary" data-goto="latihan">Latihan Drag-Drop</button>
+          <a class="btn secondary" href="../laporan/LAPORAN_UAS.md">LAPORAN_UAS.md</a>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="card clickable" data-goto="t1">
+          <span class="tag">Proyek Inti UAS</span>
+          <h3>T1: Trapesium &amp; Simpson</h3>
+          <p>Simulasi langkah demi langkah (Reset, Prev, Putar/Jeda, Next), tabel galat, dan ringkasan trace manual Moda 2.</p>
+          <div class="small-muted">moda1_kode/proyek_t1_integrasi.py</div>
+        </article>
+        <article class="card clickable" data-goto="t2t4">
+          <span class="tag green">Arsip Opsional</span>
+          <h3>Topik T2, T3, dan T4</h3>
+          <p>Penjelajah fungsi/limit, optimasi biaya operasional, dan pemetaan domain/range nilai mutlak suhu server.</p>
+          <div class="small-muted">arsip_opsional/t2..t4/</div>
+        </article>
+        <article class="card clickable" data-goto="p10p14">
+          <span class="tag amber">Pertemuan 15</span>
+          <h3>Portofolio P10 sampai P14</h3>
+          <p>Jumlah Riemann, integral substitusi (SymPy), luas daerah, Trapesium, Simpson, dan visualisasi Matplotlib.</p>
+          <div class="small-muted">portofolio_pertemuan10_14/</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. T1 UTAMA + TRACE (DENGAN TRANSPORT BAR) -->
+    <section id="tab-t1" class="tab-panel">
+      <div class="section-head">
+        <h2>T1 Utama: Penelusuran Subinterval &amp; Trace Manual (Moda 2)</h2>
+        <p>Putar atau langkahi titik grid <code>t_i</code> pada interval [0, 8] untuk melihat bobot Trapesium dan Simpson 1/3.</p>
+      </div>
+
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button class="btn secondary" id="t1-reset">Reset</button>
+          <button class="btn secondary" id="t1-prev">Prev</button>
+          <button class="btn primary" id="t1-play">Putar</button>
+          <button class="btn secondary" id="t1-next">Next</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn secondary" data-n="4">n = 4</button>
+          <button class="btn primary" data-n="8">n = 8</button>
+          <button class="btn secondary" data-n="16">n = 16</button>
+          <button class="btn secondary" data-code="t1_trapesium">Kode Trapesium</button>
+          <button class="btn secondary" data-code="t1_simpson">Kode Simpson</button>
+        </div>
+        <div class="step-info" id="t1-step-label">Langkah 0 / 8</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Tabel Penelusuran Titik Grid (f(x) = 0.75x^3)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>i</th><th>t_i</th><th>f(t_i)</th><th>Bobot Trap.</th><th>Bobot Simp.</th></tr>
+              </thead>
+              <tbody id="t1-grid-body"></tbody>
+            </table>
+          </div>
+          <div id="t1-summary" class="callout"></div>
+        </div>
+
+        <div class="card">
+          <h3>Visualisasi Galat (Moda 1)</h3>
+          <img class="viz-img" src="../moda1_kode/grafik_t1_galat.png" alt="Grafik perbandingan galat Trapesium vs Simpson" />
+          <p class="small-muted">
+            Ringkasan trace manual (Moda 2): titik ujung memakai bobot 1; titik interior Trapesium memakai 2;
+            titik interior Simpson 1/3 berselang-seling 4 dan 2. Lihat <a href="../moda2_algoritma_trace/algoritma_trace_T1.md">algoritma_trace_T1.md</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ARSIP T2-T4 -->
+    <section id="tab-t2t4" class="tab-panel">
+      <div class="section-head">
+        <h2>Arsip Opsional: T2, T3, dan T4</h2>
+        <p>Implementasi pendukung beserta parameter utama dan catatan kasus batas.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <span class="tag">T2</span>
+          <h3>Penjelajah Fungsi</h3>
+          <p>Limit kiri/kanan, kontinuitas, asimtot, dan turunan waktu respons sistem.</p>
+          <a class="btn secondary" href="../arsip_opsional/t2/proyek_t2_penjelajah_fungsi.py">Lihat skrip T2</a>
+        </article>
+        <article class="card">
+          <span class="tag">T3</span>
+          <h3>Optimasi Biaya</h3>
+          <p>Pencarian titik kritis dengan <em>bisection</em> dan evaluasi biaya operasional pada batas domain.</p>
+          <a class="btn secondary" href="../arsip_opsional/t3/proyek_t3_optimasi.py">Lihat skrip T3</a>
+        </article>
+        <article class="card">
+          <span class="tag">T4</span>
+          <h3>Batas Data Suhu</h3>
+          <p>Domain, range, pertidaksamaan nilai mutlak |T - 55| &lt;= 15, dan skor risiko termal.</p>
+          <a class="btn secondary" href="../arsip_opsional/t4/proyek_t4_batas_data.py">Lihat skrip T4</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. PORTOFOLIO P10-P14 -->
+    <section id="tab-p10p14" class="tab-panel">
+      <div class="section-head">
+        <h2>Portofolio Pertemuan 10 sampai 14 (Sub-CPMK 4.2)</h2>
+        <p>Kumpulan skrip satu semester yang dipublikasikan untuk mata kuliah lanjutan.</p>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pertemuan</th><th>Berkas</th><th>Cakupan</th><th>Visualisasi</th></tr></thead>
+            <tbody>
+              <tr><td>P10</td><td><code>pertemuan10_riemann.py</code></td><td>Jumlah Riemann (kiri, kanan, tengah)</td><td><code>gambar_visualisasi/p10_riemann_kiri.png</code></td></tr>
+              <tr><td>P11</td><td><code>pertemuan11_substitusi.py</code></td><td>Integral substitusi (SymPy)</td><td><code>gambar_visualisasi/p11_substitusi.png</code></td></tr>
+              <tr><td>P12</td><td><code>pertemuan12_luas_daerah.py</code></td><td>Luas daerah antar kurva &amp; akumulasi</td><td><code>gambar_visualisasi/p12_luas_daerah.png</code></td></tr>
+              <tr><td>P13</td><td><code>pertemuan13_trapesium.py</code></td><td>Metode Trapesium</td><td><code>gambar_visualisasi/trapesium_n4.png</code></td></tr>
+              <tr><td>P14</td><td><code>pertemuan14_simpson.py</code></td><td>Metode Simpson 1/3</td><td><code>gambar_visualisasi/simpson_parabola.png</code></td></tr>
+              <tr><td>Visual</td><td><code>visualisasi_grafik.py</code></td><td>Beban server &amp; laju perubahan</td><td><code>gambar_visualisasi/grafik_laju_server.png</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. LATIHAN DRAG-DROP (4 SOAL: 2 BIN + 2 URUTAN) -->
+    <section id="tab-latihan" class="tab-panel">
+      <div class="section-head">
+        <h2>Latihan Interaktif Kalkulus (Drag-and-Drop)</h2>
+        <p>Seret kartu ke kotak/slot yang tepat (atau klik kartu lalu klik target). Tiap latihan punya skor dan tombol Ulangi.</p>
+      </div>
+
+      <div class="ex-tabs" role="group" aria-label="Pilih latihan">
+        <button class="ex-tab-btn active" data-ex-show="1">Latihan 1 (Bin: Kasus Batas)</button>
+        <button class="ex-tab-btn" data-ex-show="2">Latihan 2 (Urutan: Algoritma T1)</button>
+        <button class="ex-tab-btn" data-ex-show="3">Latihan 3 (Bin: Orde &amp; Domain)</button>
+        <button class="ex-tab-btn" data-ex-show="4">Latihan 4 (Urutan: Verifikasi Repo)</button>
+      </div>
+
+      <!-- Latihan 1: Bin -->
+      <div class="ex-block active" data-ex-panel="1">
+        <div class="ex-head">
+          <div><b>Latihan 1 · Klasifikasi Syarat &amp; Kasus Batas</b></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex1Score"></span><button class="ex-reset" data-reset="1">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Tumpukan kartu</h4><div data-list="1"></div></div>
+          <div class="ex-bins tri">
+            <div class="ex-dropzone" data-ex="1" data-bin="simpson"><h4>Syarat Simpson 1/3</h4><div data-drop-list="1" data-bin="simpson"></div></div>
+            <div class="ex-dropzone" data-ex="1" data-bin="tolak"><h4>Wajib Ditolak / Error</h4><div data-drop-list="1" data-bin="tolak"></div></div>
+            <div class="ex-dropzone" data-ex="1" data-bin="t4"><h4>Validasi Fisik T4</h4><div data-drop-list="1" data-bin="t4"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="1"></div>
+      </div>
+
+      <!-- Latihan 2: Urutan -->
+      <div class="ex-block" data-ex-panel="2">
+        <div class="ex-head">
+          <div><b>Latihan 2 · Urutan Langkah Integrasi Numerik (T1)</b></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex2Score"></span><button class="ex-reset" data-reset="2">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Langkah teracak</h4><div data-list="2"></div></div>
+          <div class="ex-side"><h4>Slot urutan algoritma</h4><div id="ex2Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="2"></div>
+      </div>
+
+      <!-- Latihan 3: Bin -->
+      <div class="ex-block" data-ex-panel="3">
+        <div class="ex-head">
+          <div><b>Latihan 3 · Orde Galat &amp; Kebijakan Batas</b></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex3Score"></span><button class="ex-reset" data-reset="3">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Tumpukan kartu</h4><div data-list="3"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-ex="3" data-bin="trap"><h4>Trapesium / O(h^2)</h4><div data-drop-list="3" data-bin="trap"></div></div>
+            <div class="ex-dropzone" data-ex="3" data-bin="simp_t4"><h4>Simpson O(h^4) &amp; Tepi T4</h4><div data-drop-list="3" data-bin="simp_t4"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="3"></div>
+      </div>
+
+      <!-- Latihan 4: Urutan -->
+      <div class="ex-block" data-ex-panel="4">
+        <div class="ex-head">
+          <div><b>Latihan 4 · Urutan Verifikasi Repositori &amp; GitHub Pages</b></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex4Score"></span><button class="ex-reset" data-reset="4">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Langkah teracak</h4><div data-list="4"></div></div>
+          <div class="ex-side"><h4>Slot urutan verifikasi</h4><div id="ex4Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="4"></div>
+      </div>
+    </section>
+
+    <!-- 6. PANDUAN & CHECKLIST -->
+    <section id="tab-panduan" class="tab-panel">
+      <div class="section-head">
+        <h2>Panduan &amp; Checklist Pengumpulan</h2>
+        <p>Progres disimpan otomatis di browser (<code>localStorage</code>).</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Daftar Periksa Repositori</h3>
+          <div id="checklist" class="checklist"></div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+            <span id="progress-text">0%</span>
+          </div>
+          <button id="reset-check" class="btn secondary" style="margin-top:10px;">Reset Checklist</button>
+        </div>
+        <div class="card">
+          <h3>Perintah Menjalankan &amp; Uji Ulang</h3>
+          <pre class="code-block"><code>pip install sympy matplotlib numpy
+cd moda1_kode
+python proyek_t1_integrasi.py</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="code-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title">Cuplikan Kode</h3>
+        <button class="modal-close" data-close-modal aria-label="Tutup">X</button>
+      </div>
+      <pre id="modal-body" class="modal-body"></pre>
+      <p id="modal-note" class="modal-note"></p>
+    </div>
+  </div>
+
+  <nav class="nav-mobile" aria-label="Navigasi mobile">
+    <button class="mnav-btn active" data-tab="beranda">Home</button>
+    <button class="mnav-btn" data-tab="t1">T1</button>
+    <button class="mnav-btn" data-tab="t2t4">T2-T4</button>
+    <button class="mnav-btn" data-tab="p10p14">P10-14</button>
+    <button class="mnav-btn" data-tab="latihan">Drag</button>
+    <button class="mnav-btn" data-tab="panduan">Cek</button>
+  </nav>
+
+<script>
+  const tabBtns = document.querySelectorAll("[data-tab]");
+  const panels = document.querySelectorAll(".tab-panel");
+  let t1Timer = null;
+
+  function stopT1Play() {
+    if (t1Timer) { clearInterval(t1Timer); t1Timer = null; document.getElementById("t1-play").textContent = "Putar"; }
+  }
+  function openTab(id) {
+    stopT1Play();
+    panels.forEach((p) => p.classList.toggle("active", p.id === "tab-" + id));
+    tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  tabBtns.forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
+  document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.goto)));
+
+  // Simulasi T1 dengan transport bar
+  let t1N = 8, t1Step = 0;
+  function fT1(x) { return 0.75 * x * x * x; }
+  function renderT1() {
+    const a = 0, b = 8, h = (b - a) / t1N;
+    const rows = [];
+    let sumTrap = 0, sumSimp = 0;
+    for (let i = 0; i <= t1N; i++) {
+      const t = a + i * h;
+      const fx = fT1(t);
+      const wTrap = (i === 0 || i === t1N) ? 1 : 2;
+      const wSimp = (i === 0 || i === t1N) ? 1 : (i % 2 === 1 ? 4 : 2);
+      if (i <= t1Step) {
+        sumTrap += wTrap * fx;
+        sumSimp += wSimp * fx;
+      }
+      const cls = i === t1Step ? ' class="row-active"' : "";
+      rows.push(`<tr${cls}><td>${i}</td><td>${t.toFixed(1)}</td><td>${fx.toFixed(2)}</td><td>${wTrap}</td><td>${wSimp}</td></tr>`);
+    }
+    document.getElementById("t1-grid-body").innerHTML = rows.join("");
+    document.getElementById("t1-step-label").textContent = `Langkah ${t1Step} / ${t1N} (n=${t1N})`;
+    const estTrap = (h / 2) * sumTrap;
+    const estSimp = (h / 3) * sumSimp;
+    document.getElementById("t1-summary").innerHTML =
+      `Akumulasi parsial s.d. i=${t1Step}: <strong>Trapesium = ${estTrap.toFixed(2)}</strong> | <strong>Simpson = ${estSimp.toFixed(2)}</strong>`;
+  }
+  document.querySelectorAll("[data-n]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      stopT1Play();
+      t1N = Number(btn.dataset.n);
+      t1Step = 0;
+      document.querySelectorAll("[data-n]").forEach((b) => {
+        b.classList.toggle("primary", Number(b.dataset.n) === t1N);
+        b.classList.toggle("secondary", Number(b.dataset.n) !== t1N);
+      });
+      renderT1();
+    });
+  });
+  document.getElementById("t1-reset").addEventListener("click", () => { stopT1Play(); t1Step = 0; renderT1(); });
+  document.getElementById("t1-prev").addEventListener("click", () => { stopT1Play(); t1Step = Math.max(0, t1Step - 1); renderT1(); });
+  document.getElementById("t1-next").addEventListener("click", () => { stopT1Play(); t1Step = Math.min(t1N, t1Step + 1); renderT1(); });
+  document.getElementById("t1-play").addEventListener("click", () => {
+    if (t1Timer) return stopT1Play();
+    document.getElementById("t1-play").textContent = "Jeda";
+    t1Timer = setInterval(() => {
+      if (t1Step < t1N) { t1Step += 1; renderT1(); } else stopT1Play();
+    }, 650);
+  });
+  renderT1();
+
+  // Modal cuplikan kode
+  const SNIPPETS = {
+    t1_trapesium: {
+      title: "proyek_t1_integrasi.py - integrasi_trapesium",
+      note: "Validasi batas dan n sebelum menghitung bobot.",
+      code: `def integrasi_trapesium(f, a, b, n):
+    if a > b or n <= 0:
+        raise ValueError("Interval atau n tidak valid.")
+    h = (b - a) / n
+    total = 0.5 * (f(a) + f(b))
+    for i in range(1, n):
+        total += f(a + i * h)
+    return h * total`
+    },
+    t1_simpson: {
+      title: "proyek_t1_integrasi.py - integrasi_simpson_1_3",
+      note: "Simpson 1/3 mewajibkan n genap dan positif.",
+      code: `def integrasi_simpson_1_3(f, a, b, n):
+    if a > b or n <= 0 or n % 2 != 0:
+        raise ValueError("Simpson 1/3 membutuhkan n genap > 0.")
+    h = (b - a) / n
+    total = f(a) + f(b)
+    for i in range(1, n):
+        total += (4 if i % 2 == 1 else 2) * f(a + i * h)
+    return (h / 3.0) * total`
+    }
+  };
+  const modal = document.getElementById("code-modal");
+  document.querySelectorAll("[data-code]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const s = SNIPPETS[btn.dataset.code];
+      if (!s) return;
+      document.getElementById("modal-title").textContent = s.title;
+      document.getElementById("modal-body").textContent = s.code;
+      document.getElementById("modal-note").textContent = s.note;
+      modal.hidden = false;
+    });
+  });
+  document.querySelectorAll("[data-close-modal]").forEach((el) => el.addEventListener("click", () => (modal.hidden = true)));
+
+  // Drag-and-drop (mendukung drag HTML5 + klik-pilih fallback)
+  const EX_BIN = {
+    1: { total: 6, cards: [
+      { id: "b1a", bin: "simpson", text: "n harus genap dan > 0", reason: "Pasangan subinterval parabola membutuhkan n genap." },
+      { id: "b1b", bin: "tolak", text: "Batas terbalik (a > b)", reason: "Interval tidak valid harus ditolak." },
+      { id: "b1c", bin: "tolak", text: "Subinterval n <= 0", reason: "Jumlah partisi harus positif." },
+      { id: "b1d", bin: "t4", text: "Suhu di bawah nol absolut (-300 C)", reason: "Pelanggaran batas fisik termodinamika." },
+      { id: "b1e", bin: "t4", text: "Parameter toleransi terbalik (aman >= kritis)", reason: "Kesalahan konfigurasi ambang batas." },
+      { id: "b1f", bin: "simpson", text: "Bobot interior bergantian 4 dan 2", reason: "Ciri aturan Simpson 1/3." }
+    ]},
+    3: { total: 4, cards: [
+      { id: "b3a", bin: "trap", text: "Galat global berorde O(h^2)", reason: "Orde konvergensi Metode Trapesium." },
+      { id: "b3b", bin: "simp_t4", text: "Galat global berorde O(h^4)", reason: "Orde konvergensi Metode Simpson 1/3." },
+      { id: "b3c", bin: "simp_t4", text: "Menegaskan batas inklusif (<=) di tepi 40.0 & 70.0", reason: "Catatan kebijakan domain aman T4." },
+      { id: "b3d", bin: "trap", text: "Menghubungkan titik dengan garis lurus per segmen", reason: "Inti pendekatan Trapesium." }
+    ]}
+  };
+  const EX_SLOT = {
+    2: { total: 4, shuffle: ["s23", "s21", "s24", "s22"], cards: [
+      { id: "s21", order: 1, text: "Validasi batas (a <= b), n > 0, dan n genap untuk Simpson" },
+      { id: "s22", order: 2, text: "Hitung lebar langkah h = (b - a) / n" },
+      { id: "s23", order: 3, text: "Akumulasi bobot titik ujung dan interior" },
+      { id: "s24", order: 4, text: "Kalikan faktor h/2 (Trapesium) atau h/3 (Simpson) lalu bandingkan galat" }
+    ]},
+    4: { total: 4, shuffle: ["s44", "s42", "s41", "s43"], cards: [
+      { id: "s41", order: 1, text: "Jalankan skrip Python & hasilkan grafik PNG berlabel" },
+      { id: "s42", order: 2, text: "Periksa .gitignore agar cache dan rahasia tidak ter-commit" },
+      { id: "s43", order: 3, text: "Lakukan uji dari nol di folder bersih sesuai README.md" },
+      { id: "s44", order: 4, text: "Aktifkan GitHub Pages dari /docs dan cek tautan relatif" }
+    ]}
+  };
+
+  let selectedCard = null;
+  const exDone = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+  function renderEx() {
+    [1, 3].forEach((ex) => {
+      const pool = document.querySelector(`[data-list="${ex}"]`);
+      pool.innerHTML = "";
+      EX_BIN[ex].cards.filter((c) => !c.placed).forEach((c) => {
+        const el = document.createElement("div");
+        el.className = "ex-card" + (selectedCard && selectedCard.kind === "bin" && selectedCard.ex === ex && selectedCard.id === c.id ? " selected" : "");
+        el.draggable = true;
+        el.textContent = c.text;
+        el.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", JSON.stringify({ kind: "bin", ex, id: c.id })));
+        el.addEventListener("click", () => { selectedCard = { kind: "bin", ex, id: c.id }; renderEx(); });
+        pool.appendChild(el);
+      });
+      document.getElementById(`ex${ex}Score`).textContent = `Benar ${exDone[ex]} / ${EX_BIN[ex].total}`;
+    });
+
+    [2, 4].forEach((ex) => {
+      const pool = document.querySelector(`[data-list="${ex}"]`);
+      pool.innerHTML = "";
+      EX_SLOT[ex].shuffle.forEach((id) => {
+        const c = EX_SLOT[ex].cards.find((x) => x.id === id);
+        if (c.placed) return;
+        const el = document.createElement("div");
+        el.className = "ex-card" + (selectedCard && selectedCard.kind === "slot" && selectedCard.ex === ex && selectedCard.id === c.id ? " selected" : "");
+        el.draggable = true;
+        el.textContent = c.text;
+        el.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", JSON.stringify({ kind: "slot", ex, id: c.id })));
+        el.addEventListener("click", () => { selectedCard = { kind: "slot", ex, id: c.id }; renderEx(); });
+        pool.appendChild(el);
+      });
+      document.getElementById(`ex${ex}Score`).textContent = `Urutan benar ${exDone[ex]} / ${EX_SLOT[ex].total}`;
+
+      const box = document.getElementById(`ex${ex}Slots`);
+      box.innerHTML = "";
+      for (let i = 1; i <= EX_SLOT[ex].total; i++) {
+        const slot = document.createElement("div");
+        const placed = EX_SLOT[ex].cards.find((x) => x.placed && x.order === i);
+        slot.className = "ex-slot" + (placed ? " ok" : "");
+        slot.innerHTML = `<div class="slot-head">Langkah ${i}</div>` + (placed ? `<div class="ex-card ok">${placed.text}</div>` : "");
+        slot.addEventListener("dragover", (e) => { e.preventDefault(); slot.classList.add("over"); });
+        slot.addEventListener("dragleave", () => slot.classList.remove("over"));
+        slot.addEventListener("drop", (e) => {
+          e.preventDefault(); slot.classList.remove("over");
+          let p = {}; try { p = JSON.parse(e.dataTransfer.getData("text/plain") || "{}"); } catch {}
+          handleSlotDrop(ex, i, p);
+        });
+        slot.addEventListener("click", () => {
+          if (selectedCard && selectedCard.kind === "slot" && selectedCard.ex === ex) handleSlotDrop(ex, i, selectedCard);
+        });
+        box.appendChild(slot);
+      }
+    });
+  }
+
+  function handleBinDrop(ex, bin, payload) {
+    if (payload.kind !== "bin" || Number(payload.ex) !== ex) return;
+    const card = EX_BIN[ex].cards.find((c) => c.id === payload.id);
+    const msg = document.querySelector(`[data-msg="${ex}"]`);
+    if (!card || card.placed) return;
+    if (card.bin === bin) {
+      card.placed = true; exDone[ex] += 1; selectedCard = null;
+      const target = document.querySelector(`[data-drop-list="${ex}"][data-bin="${bin}"]`);
+      const el = document.createElement("div");
+      el.className = "ex-card ok";
+      el.innerHTML = `${card.text}<span class="fb">OK: ${card.reason}</span>`;
+      target.appendChild(el);
+      msg.textContent = "Benar: " + card.reason; msg.className = "ex-msg good";
+      renderEx();
+    } else {
+      msg.textContent = "Kurang tepat untuk kotak ini, coba kotak lain."; msg.className = "ex-msg bad";
+    }
+  }
+
+  function handleSlotDrop(ex, order, payload) {
+    if (payload.kind !== "slot" || Number(payload.ex) !== ex) return;
+    const card = EX_SLOT[ex].cards.find((c) => c.id === payload.id);
+    const msg = document.querySelector(`[data-msg="${ex}"]`);
+    if (!card || card.placed) return;
+    if (card.order === order) {
+      card.placed = true; exDone[ex] += 1; selectedCard = null;
+      msg.textContent = `Benar untuk langkah ${order}.`; msg.className = "ex-msg good";
+      renderEx();
+    } else {
+      msg.textContent = `Belum tepat di langkah ${order}.`; msg.className = "ex-msg bad";
+    }
+  }
+
+  document.querySelectorAll(".ex-dropzone").forEach((zone) => {
+    zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("over"); });
+    zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault(); zone.classList.remove("over");
+      let p = {}; try { p = JSON.parse(e.dataTransfer.getData("text/plain") || "{}"); } catch {}
+      handleBinDrop(Number(zone.dataset.ex), zone.dataset.bin, p);
+    });
+    zone.addEventListener("click", () => {
+      if (selectedCard && selectedCard.kind === "bin" && selectedCard.ex === Number(zone.dataset.ex)) {
+        handleBinDrop(Number(zone.dataset.ex), zone.dataset.bin, selectedCard);
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-ex-show]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.exShow;
+      document.querySelectorAll("[data-ex-show]").forEach((b) => b.classList.toggle("active", b.dataset.exShow === target));
+      document.querySelectorAll("[data-ex-panel]").forEach((p) => p.classList.toggle("active", p.dataset.exPanel === target));
+    });
+  });
+
+  document.querySelectorAll("[data-reset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const ex = Number(btn.dataset.reset);
+      exDone[ex] = 0; selectedCard = null;
+      if (EX_BIN[ex]) {
+        EX_BIN[ex].cards.forEach((c) => (c.placed = false));
+        document.querySelectorAll(`[data-drop-list="${ex}"]`).forEach((d) => (d.innerHTML = ""));
+      }
+      if (EX_SLOT[ex]) EX_SLOT[ex].cards.forEach((c) => (c.placed = false));
+      const m = document.querySelector(`[data-msg="${ex}"]`);
+      if (m) { m.textContent = ""; m.className = "ex-msg"; }
+      renderEx();
+    });
+  });
+  renderEx();
+
+  // Checklist localStorage
+  const CHECKS = [
+    "Identitas (Nama, NIM, Kelas) terisi di README.md, laporan, dan docs/index.html",
+    "Proyek inti T1 (proyek_t1_integrasi.py + grafik_t1_galat.png) terverifikasi",
+    "Dokumen trace Moda 2 (algoritma_trace_T1.md & arsip_trace_T2_T4.md) tersedia",
+    "Skrip arsip T2-T4 & Portofolio P10-P14 sudah diuji ulang dari awal",
+    ".gitignore aktif dan tidak ada kredensial/token ter-commit"
+  ];
+  const KEY = "kalkulus_uas_checklist_v2";
+  function loadCheck() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+  function renderCheck() {
+    const st = loadCheck();
+    const wrap = document.getElementById("checklist");
+    wrap.innerHTML = CHECKS.map((t, i) => `<label class="check-row"><input type="checkbox" data-i="${i}" ${st[i] ? "checked" : ""} /><span>${t}</span></label>`).join("");
+    const done = CHECKS.filter((_, i) => st[i]).length;
+    const pct = Math.round((done / CHECKS.length) * 100);
+    document.getElementById("progress-fill").style.width = pct + "%";
+    document.getElementById("progress-text").textContent = `${done}/${CHECKS.length} (${pct}%)`;
+    wrap.querySelectorAll("input").forEach((cb) => cb.addEventListener("change", () => {
+      const next = loadCheck(); next[cb.dataset.i] = cb.checked; localStorage.setItem(KEY, JSON.stringify(next)); renderCheck();
+    }));
+  }
+  document.getElementById("reset-check").addEventListener("click", () => { localStorage.removeItem(KEY); renderCheck(); });
+  renderCheck();
+</script>
+</body>
+</html>
