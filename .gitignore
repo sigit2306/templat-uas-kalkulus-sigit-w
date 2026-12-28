@@ -1,0 +1,24 @@
+# Byte-compiled / cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter & Google Colab checkpoints
+.ipynb_checkpoints/
+
+# File sementara & editor
+*.tmp
+*.log
+*.bak
+.DS_Store
+Thumbs.db
+
+# Environment virtual lokal
+.venv/
+venv/
+env/
+
+# Data lokal / sensitif (jangan pernah commit token atau rahasia)
+.env
+*.secret
+data_lokal.json
